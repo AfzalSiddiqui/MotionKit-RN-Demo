@@ -1,7 +1,7 @@
-import {useEffect} from 'react';
 import {
   useSharedValue,
   useAnimatedStyle,
+  useAnimatedReaction,
   withRepeat,
   withTiming,
   SharedValue,
@@ -10,11 +10,21 @@ import {
 export const usePathMotion = (isActive: SharedValue<number>) => {
   const progress = useSharedValue(0);
 
-  useEffect(() => {
-    if (isActive.value) {
-      progress.value = withRepeat(withTiming(1, {duration: 2000}), -1, false);
-    }
-  }, []);
+  useAnimatedReaction(
+    () => isActive.value,
+    active => {
+      if (active) {
+        progress.value = 0;
+        progress.value = withRepeat(
+          withTiming(1, {duration: 2000}),
+          -1,
+          false,
+        );
+      } else {
+        progress.value = withTiming(0, {duration: 300});
+      }
+    },
+  );
 
   return useAnimatedStyle(() => {
     const angle = progress.value * 2 * Math.PI;
